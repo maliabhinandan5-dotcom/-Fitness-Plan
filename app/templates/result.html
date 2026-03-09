@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>FitBuddy – Your Plan</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #0c0f0a; --card: #13160f; --card2: #161a12;
+      --border: #1e2419; --accent: #a8e63d; --accent2: #ff6b35;
+      --text: #eef2e6; --muted: #5a6350;
+    }
+    body {
+      min-height: 100vh; background: var(--bg);
+      background-image: radial-gradient(ellipse at 10% 30%, rgba(168,230,61,0.05) 0%, transparent 55%);
+      font-family: 'Outfit', sans-serif; color: var(--text); padding: 2rem;
+    }
+    body::before {
+      content: ''; position: fixed; inset: 0;
+      background-image: linear-gradient(rgba(168,230,61,0.02) 1px, transparent 1px),
+                        linear-gradient(90deg, rgba(168,230,61,0.02) 1px, transparent 1px);
+      background-size: 48px 48px; pointer-events: none;
+    }
+    .container { position: relative; z-index: 1; max-width: 800px; margin: 0 auto; animation: up .6s ease both; }
+    @keyframes up { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
+    .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; }
+    .logo { font-family: 'Bebas Neue', sans-serif; font-size: 1.8rem; letter-spacing: 3px; color: var(--accent); }
+    .back { font-size: .72rem; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); text-decoration: none; transition: color .2s; }
+    .back:hover { color: var(--accent); }
+    /* Success banner */
+    .success-banner {
+      background: rgba(168,230,61,.1); border: 1px solid rgba(168,230,61,.3);
+      border-radius: 10px; padding: .9rem 1.2rem; display: flex; align-items: center;
+      gap: .8rem; margin-bottom: 1.5rem; font-size: .88rem; color: var(--accent);
+    }
+    /* User info */
+    .user-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-left: 3px solid var(--accent); border-radius: 10px;
+      padding: 1.2rem 1.5rem; display: flex; flex-wrap: wrap; gap: 1.5rem; margin-bottom: 1.5rem;
+    }
+    .u-item { display: flex; flex-direction: column; gap: .2rem; }
+    .u-label { font-size: .6rem; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); }
+    .u-val { font-size: .95rem; font-weight: 600; }
+    .u-val.hi { color: var(--accent); }
+    /* Section */
+    .sec { margin-bottom: 1.5rem; }
+    .sec-head { display: flex; align-items: center; gap: .7rem; margin-bottom: .8rem; }
+    .sec-icon { width: 30px; height: 30px; background: var(--accent); border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: .95rem; flex-shrink: 0; }
+    .sec-icon.orange { background: var(--accent2); }
+    .sec-icon.yellow { background: #f5c842; }
+    .sec-title { font-family: 'Bebas Neue', sans-serif; font-size: 1.3rem; letter-spacing: 2px; }
+    .sec-badge { margin-left: auto; font-size: .6rem; letter-spacing: 2px; text-transform: uppercase; padding: .25rem .65rem; border: 1px solid var(--accent); color: var(--accent); border-radius: 4px; }
+    .sec-badge.orange { border-color: var(--accent2); color: var(--accent2); }
+    /* Plan block */
+    .plan-box {
+      background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+      padding: 1.6rem; font-size: .86rem; line-height: 1.85; color: #b8c4a8;
+      white-space: pre-wrap; word-break: break-word;
+    }
+    .plan-box.updated { border-left: 3px solid var(--accent2); }
+    .tip-box {
+      background: var(--card2); border: 1px solid var(--border);
+      border-left: 3px solid #f5c842; border-radius: 10px;
+      padding: 1.1rem 1.4rem; font-size: .9rem; line-height: 1.7; color: #b8c4a8;
+    }
+    /* Divider */
+    .div { height: 1px; background: linear-gradient(90deg, var(--accent) 0%, transparent 65%); margin: 1.8rem 0; }
+    /* Feedback */
+    .fb-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 1.8rem; }
+    .fb-title { font-family: 'Bebas Neue', sans-serif; font-size: 1.3rem; letter-spacing: 2px; margin-bottom: .3rem; }
+    .fb-sub { font-size: .78rem; color: var(--muted); margin-bottom: 1.1rem; }
+    .field { display: flex; flex-direction: column; gap: .35rem; margin-bottom: .9rem; }
+    label { font-size: .65rem; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); }
+    input, textarea {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 8px;
+      color: var(--text); font-family: 'Outfit', sans-serif; font-size: .9rem;
+      padding: .65rem .9rem; outline: none; transition: border-color .2s; width: 100%;
+    }
+    input:focus, textarea:focus { border-color: var(--accent); }
+    textarea { resize: vertical; min-height: 85px; }
+    .btn {
+      padding: .85rem 2rem; background: var(--accent); color: #0c0f0a;
+      border: none; border-radius: 8px; font-family: 'Bebas Neue', sans-serif;
+      font-size: 1rem; letter-spacing: 2px; cursor: pointer;
+      transition: background .2s, transform .1s; margin-top: .3rem;
+    }
+    .btn:hover { background: #b8f045; transform: translateY(-1px); }
+    @media (max-width: 500px) { .user-card { gap: 1rem; } .topbar { flex-direction: column; align-items: flex-start; gap: .5rem; } }
+  </style>
+</head>
+<body>
+<div class="container">
+  <div class="topbar">
+    <div class="logo">💪 FITBUDDY</div>
+    <a href="/" class="back">← New Plan</a>
+  </div>
+
+  {% if feedback_success %}
+  <div class="success-banner">✅ Your plan has been updated based on your feedback!</div>
+  {% endif %}
+
+  <!-- User Info -->
+  <div class="user-card">
+    <div class="u-item"><span class="u-label">Name</span><span class="u-val">{{ user.name }}</span></div>
+    <div class="u-item"><span class="u-label">User ID</span><span class="u-val">{{ user.user_id }}</span></div>
+    <div class="u-item"><span class="u-label">Age</span><span class="u-val">{{ user.age }}</span></div>
+    <div class="u-item"><span class="u-label">Weight</span><span class="u-val">{{ user.weight }} kg</span></div>
+    <div class="u-item"><span class="u-label">Goal</span><span class="u-val hi">{{ user.goal }}</span></div>
+    <div class="u-item"><span class="u-label">Intensity</span><span class="u-val">{{ user.intensity }}</span></div>
+  </div>
+
+  <!-- Workout Plan -->
+  <div class="sec">
+    <div class="sec-head">
+      <div class="sec-icon">🏋️</div>
+      <div class="sec-title">Your Personalized Workout Plan</div>
+      <span class="sec-badge">Gemini Pro</span>
+    </div>
+    <div class="plan-box">{{ workout_plan }}</div>
+  </div>
+
+  <!-- Updated Plan -->
+  {% if updated_plan %}
+  <div class="sec">
+    <div class="sec-head">
+      <div class="sec-icon orange">🔄</div>
+      <div class="sec-title">Updated Workout Plan</div>
+      <span class="sec-badge orange">Feedback Applied</span>
+    </div>
+    <div class="plan-box updated">{{ updated_plan }}</div>
+  </div>
+  {% endif %}
+
+  <!-- Nutrition Tip -->
+  <div class="sec">
+    <div class="sec-head">
+      <div class="sec-icon yellow">💡</div>
+      <div class="sec-title">Nutrition Tip</div>
+      <span class="sec-badge">Gemini Flash</span>
+    </div>
+    <div class="tip-box">{{ nutrition_tip }}</div>
+  </div>
+
+  <div class="div"></div>
+
+  <!-- Feedback Form -->
+  <div class="fb-card">
+    <div class="fb-title">📝 Share Your Feedback</div>
+    <div class="fb-sub">Tell us how to improve your plan — "Add yoga", "More cardio", "Less upper body"</div>
+    <form action="/submit-feedback" method="POST">
+      <div class="field">
+        <label>Your Unique User ID</label>
+        <input type="text" name="user_id" placeholder="Enter the same User ID used to generate your plan" value="{{ user.user_id }}" required/>
+      </div>
+      <div class="field">
+        <label>Your Feedback</label>
+        <textarea name="feedback" placeholder="Let us know how we can improve your plan..."></textarea>
+      </div>
+      <button type="submit" class="btn">Submit Feedback →</button>
+    </form>
+  </div>
+</div>
+</body>
+</html>
